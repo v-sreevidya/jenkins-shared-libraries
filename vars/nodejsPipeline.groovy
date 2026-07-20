@@ -1,6 +1,6 @@
 def call(Map config = [:]) {
     def imageName = config.imageName ?: "my-app"
-    def registry  = config.registry  ?: "docker.io/vsreevidya"
+    def registry  = config.registry  ?: "vsreevidya"
     def tag       = config.tag       ?: env.GIT_COMMIT?.take(7) ?: "latest"
     def fullImage = "${registry}/${imageName}:${tag}"
 
