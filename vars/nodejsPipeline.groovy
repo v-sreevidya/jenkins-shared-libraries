@@ -1,28 +1,53 @@
-def call(Map config = [:]){
-    
-    pipeline{
+def call(Map config = [:]) {
+    def imageName = config.imageName ?: "my-app"
+    def registry  = config.registry  ?: "docker.io/vsreevidya"
+    def tag       = config.tag       ?: env.GIT_COMMIT?.take(7) ?: "latest"
+    def fullImage = "${registry}/${imageName}:${tag}"
+
+    pipeline {
         agent any
-        stages{
-            stage('Checkout'){
-                steps{
+        stages {
+            stage('Checkout') {
+                steps {
                     checkout scm
                 }
             }
-            stage('Install'){
-                steps{
+            stage('Install') {
+                steps {
                     sh 'npm install'
                 }
             }
-            stage('Test'){
-                steps{
+            stage('Test') {
+                steps {
                     sh 'npm test'
                 }
             }
-            stage('Build'){
-                steps{
+            stage('Build') {
+                steps {
                     sh 'npm run build'
+                }
+            }
+            stage('Docker Build') {
+                steps {
+                    sh "docker build -t ${fullImage} ."
+                }
+            }
+            stage('Docker Push') {
+                steps {
+                    withCredentials([usernamePassword(
+                        credentialsId: 'docker-registry-creds',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
+                    )]) {
+                        sh """
+                          echo "\$DOCKER_PASS" | docker login ${registry} -u "\$DOCKER_USER" --password-stdin
+                          docker push ${fullImage}
+                        """
+                    }
                 }
             }
         }
     }
 }
+
+
