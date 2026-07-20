@@ -35,7 +35,7 @@ def call(Map config = [:]) {
             stage('Docker Push') {
                 steps {
                     withCredentials([usernamePassword(
-                        credentialsId: 'docker-registry-creds',
+                        credentialsId: '07b1befe-a0d0-4545-a215-6282beb00a66',
                         usernameVariable: 'DOCKER_USER',
                         passwordVariable: 'DOCKER_PASS'
                     )]) {
